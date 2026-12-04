@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Generator Link Jembatan</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 24px 16px; }
+    .box { background: #1e293b; max-width: 520px; width: 100%; border-radius: 16px; padding: 24px; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    h1 { font-size: 1.3rem; margin-bottom: 6px; }
+    .sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 20px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #cbd5e1; }
+    input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.95rem; margin-bottom: 16px; outline: none; }
+    input:focus { border-color: #3b82f6; }
+    button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: 0.2s; }
+    button:hover { background: #1d4ed8; }
+    .result-box { display: none; margin-top: 20px; padding: 16px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; }
+    .result-url { word-break: break-all; font-size: 0.85rem; color: #38bdf8; margin-bottom: 12px; line-height: 1.4; }
+    .btn-copy { background: #10b981; }
+    .btn-copy:hover { background: #059669; }
+    .hidden { display: none; }
+    .err { color: #f87171; font-size: 0.85rem; margin-bottom: 12px; display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Layar Kunci PIN -->
+  <div class="box" id="pinScreen">
+    <h1>Akses Generator</h1>
+    <p class="sub">Masukkan PIN untuk membuat link bungkus.</p>
+    <input type="password" id="pinInput" placeholder="Masukkan PIN..." inputmode="numeric">
+    <p class="err" id="pinErr">PIN salah. Coba lagi.</p>
+    <button onclick="checkPin()">Buka Generator</button>
+  </div>
+
+  <!-- Layar Utama Generator -->
+  <div class="box hidden" id="genScreen">
+    <h1>Generator Link Bungkus</h1>
+    <p class="sub">Hasil link aman dibagikan di Facebook & Threads.</p>
+
+    <label for="targetUrl">1. Link Halaman Video Stream (Tujuan Beriklan) *</label>
+    <input type="url" id="targetUrl" placeholder="https://playerkamu.com/watch?id=123" required>
+
+    <label for="videoTitle">2. Judul Tampilan di Halaman Jembatan (Opsional)</label>
+    <input type="text" id="videoTitle" placeholder="Contoh: Cuplikan Pertandingan Semalam HD">
+
+    <label for="thumbUrl">3. Link Gambar Thumbnail Aman (Opsional)</label>
+    <input type="url" id="thumbUrl" placeholder="https://domain.com/gambar.jpg">
+
+    <button onclick="generateLink()">Generate Link Bungkus</button>
+
+    <div class="result-box" id="resultBox">
+      <label>Link Hasil Bungkus (Siap Share FB):</label>
+      <div class="result-url" id="outputUrl"></div>
+      <button class="btn-copy" id="copyBtn" onclick="copyResult()">Salin Link</button>
+    </div>
+  </div>
+
+  <script>
+    // UBAH PIN DI BAWAH INI SESUAI KEINGINANMU
+    const ACCESS_PIN = "130903";
+
+    if (sessionStorage.getItem('unlocked') === '1') {
+      showGenerator();
+    }
+
+    function checkPin() {
+      const val = document.getElementById('pinInput').value;
+      if (val === ACCESS_PIN) {
+        sessionStorage.setItem('unlocked', '1');
+        showGenerator();
+      } else {
+        document.getElementById('pinErr').style.display = 'block';
+      }
+    }
+
+    function showGenerator() {
+      document.getElementById('pinScreen').classList.add('hidden');
+      document.getElementById('genScreen').classList.remove('hidden');
+    }
+
+    function generateLink() {
+      const rawUrl = document.getElementById('targetUrl').value.trim();
+      const title = document.getElementById('videoTitle').value.trim();
+      const img = document.getElementById('thumbUrl').value.trim();
+
+      if (!rawUrl || !rawUrl.startsWith('http')) {
+        alert('Masukkan URL tujuan yang valid (diawali http:// atau https://)');
+        return;
+      }
+
+      // Encode URL tujuan ke Base64 URL-safe
+      const encoded = btoa(unescape(encodeURIComponent(rawUrl)))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+
+      // Ambil domain otomatis tempat file ini berada
+      const baseOrigin = window.location.origin;
+      const finalUrl = new URL(baseOrigin + '/');
+      finalUrl.searchParams.set('u', encoded);
+
+      if (title) finalUrl.searchParams.set('t', title);
+      if (img) finalUrl.searchParams.set('img', img);
+
+      document.getElementById('outputUrl').textContent = finalUrl.toString();
+      document.getElementById('resultBox').style.display = 'block';
+      document.getElementById('copyBtn').textContent = 'Salin Link';
+    }
+
+    function copyResult() {
+      const text = document.getElementById('outputUrl').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = 'Tersalin!';
+        setTimeout(() => { btn.textContent = 'Salin Link'; }, 2000);
+      });
+    }
+  </script>
+
+</body>
+</html>
