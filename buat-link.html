@@ -4,121 +4,178 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Generator Link Jembatan</title>
+  <title>Dashboard Generator Link</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 24px 16px; }
-    .box { background: #1e293b; max-width: 520px; width: 100%; border-radius: 16px; padding: 24px; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
-    h1 { font-size: 1.3rem; margin-bottom: 6px; }
+    body { background: #0f172a; color: #f8fafc; display: flex; justify-content: center; min-height: 100vh; padding: 24px 16px; }
+    .container { max-width: 560px; width: 100%; }
+    .box { background: #1e293b; border-radius: 16px; padding: 24px; border: 1px solid #334155; box-shadow: 0 10px 25px rgba(0,0,0,0.4); margin-bottom: 20px; }
+    h1 { font-size: 1.25rem; margin-bottom: 6px; }
+    h2 { font-size: 1.05rem; margin-bottom: 14px; color: #e2e8f0; }
     .sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 20px; }
     label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #cbd5e1; }
-    input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.95rem; margin-bottom: 16px; outline: none; }
+    input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.92rem; margin-bottom: 14px; outline: none; }
     input:focus { border-color: #3b82f6; }
-    button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: 0.2s; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
     button:hover { background: #1d4ed8; }
-    .result-box { display: none; margin-top: 20px; padding: 16px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; }
-    .result-url { word-break: break-all; font-size: 0.85rem; color: #38bdf8; margin-bottom: 12px; line-height: 1.4; }
+    .result-box { display: none; margin-top: 18px; padding: 14px; background: #0f172a; border: 1px solid #334155; border-radius: 12px; }
+    .result-url { word-break: break-all; font-size: 0.9rem; color: #38bdf8; margin-bottom: 10px; font-weight: 600; }
     .btn-copy { background: #10b981; }
     .btn-copy:hover { background: #059669; }
     .hidden { display: none; }
     .err { color: #f87171; font-size: 0.85rem; margin-bottom: 12px; display: none; }
+    .item { padding: 12px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; margin-bottom: 10px; }
+    .item-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    .item-link { font-size: 0.82rem; color: #38bdf8; word-break: break-all; margin-bottom: 8px; display: block; text-decoration: none; }
+    .item-actions { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #94a3b8; }
+    .mini-btn { width: auto; padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; margin-left: 6px; }
+    .btn-del { background: #ef4444; }
+    .btn-del:hover { background: #dc2626; }
   </style>
 </head>
 <body>
+  <div class="container">
+    <!-- Layar PIN -->
+    <div class="box" id="pinScreen">
+      <h1>Login Admin Jembatan</h1>
+      <p class="sub">Masukkan PIN untuk mengelola link D1.</p>
+      <input type="password" id="pinInput" placeholder="Masukkan PIN..." inputmode="numeric">
+      <p class="err" id="pinErr">PIN salah atau gagal terhubung ke server.</p>
+      <button onclick="loginPin()">Masuk</button>
+    </div>
 
-  <!-- Layar Kunci PIN -->
-  <div class="box" id="pinScreen">
-    <h1>Akses Generator</h1>
-    <p class="sub">Masukkan PIN untuk membuat link bungkus.</p>
-    <input type="password" id="pinInput" placeholder="Masukkan PIN..." inputmode="numeric">
-    <p class="err" id="pinErr">PIN salah. Coba lagi.</p>
-    <button onclick="checkPin()">Buka Generator</button>
-  </div>
+    <!-- Layar Generator -->
+    <div id="appScreen" class="hidden">
+      <div class="box">
+        <h1>Buat Link Pendek Baru</h1>
+        <p class="sub">Tersimpan di Cloudflare D1 dengan Dynamic OG Preview.</p>
 
-  <!-- Layar Utama Generator -->
-  <div class="box hidden" id="genScreen">
-    <h1>Generator Link Bungkus</h1>
-    <p class="sub">Hasil link aman dibagikan di Facebook & Threads.</p>
+        <label>1. Link Halaman Video Stream (Tujuan) *</label>
+        <input type="url" id="targetUrl" placeholder="https://playerkamu.com/watch?id=123">
 
-    <label for="targetUrl">1. Link Halaman Video Stream (Tujuan Beriklan) *</label>
-    <input type="url" id="targetUrl" placeholder="https://playerkamu.com/watch?id=123" required>
+        <label>2. Judul Video (Tampil di Preview FB) *</label>
+        <input type="text" id="videoTitle" placeholder="Contoh: Cuplikan Gol Terbaik Pekan Ini">
 
-    <label for="videoTitle">2. Judul Tampilan di Halaman Jembatan (Opsional)</label>
-    <input type="text" id="videoTitle" placeholder="Contoh: Cuplikan Pertandingan Semalam HD">
+        <label>3. Link Gambar Thumbnail (Opsional)</label>
+        <input type="url" id="thumbUrl" placeholder="https://domain.com/thumb.jpg">
 
-    <label for="thumbUrl">3. Link Gambar Thumbnail Aman (Opsional)</label>
-    <input type="url" id="thumbUrl" placeholder="https://domain.com/gambar.jpg">
+        <label>4. Custom Slug URL (Opsional, kosongkan untuk acak)</label>
+        <input type="text" id="customSlug" placeholder="Contoh: gol-terbaik (akan jadi /v/gol-terbaik)">
 
-    <button onclick="generateLink()">Generate Link Bungkus</button>
+        <button id="genBtn" onclick="createLink()">Generate & Simpan Link</button>
 
-    <div class="result-box" id="resultBox">
-      <label>Link Hasil Bungkus (Siap Share FB):</label>
-      <div class="result-url" id="outputUrl"></div>
-      <button class="btn-copy" id="copyBtn" onclick="copyResult()">Salin Link</button>
+        <div class="result-box" id="resultBox">
+          <label>Link Pendek Siap Share FB:</label>
+          <div class="result-url" id="outputUrl"></div>
+          <button class="btn-copy" onclick="copyText(document.getElementById('outputUrl').textContent, this)">Salin Link</button>
+        </div>
+      </div>
+
+      <!-- Daftar Riwayat -->
+      <div class="box">
+        <h2>Riwayat Link Tersimpan</h2>
+        <div id="historyList"><p class="sub">Memuat data...</p></div>
+      </div>
     </div>
   </div>
 
   <script>
-    // UBAH PIN DI BAWAH INI SESUAI KEINGINANMU
-    const ACCESS_PIN = "130903";
+    let currentPin = sessionStorage.getItem('admin_pin') || '';
+    if (currentPin) verifyAndLoad();
 
-    if (sessionStorage.getItem('unlocked') === '1') {
-      showGenerator();
+    async function loginPin() {
+      currentPin = document.getElementById('pinInput').value.trim();
+      await verifyAndLoad();
     }
 
-    function checkPin() {
-      const val = document.getElementById('pinInput').value;
-      if (val === ACCESS_PIN) {
-        sessionStorage.setItem('unlocked', '1');
-        showGenerator();
+    async function verifyAndLoad() {
+      const res = await fetch('/api/links', { headers: { 'X-Admin-Pin': currentPin } });
+      if (res.ok) {
+        sessionStorage.setItem('admin_pin', currentPin);
+        document.getElementById('pinScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+        const data = await res.json();
+        renderHistory(data.links || []);
       } else {
+        sessionStorage.removeItem('admin_pin');
         document.getElementById('pinErr').style.display = 'block';
       }
     }
 
-    function showGenerator() {
-      document.getElementById('pinScreen').classList.add('hidden');
-      document.getElementById('genScreen').classList.remove('hidden');
+    async function createLink() {
+      const btn = document.getElementById('genBtn');
+      const target_url = document.getElementById('targetUrl').value.trim();
+      const title = document.getElementById('videoTitle').value.trim();
+      const thumb_url = document.getElementById('thumbUrl').value.trim();
+      const custom_slug = document.getElementById('customSlug').value.trim();
+
+      if (!target_url) return alert('Isi link tujuan dulu.');
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const res = await fetch('/api/links', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': currentPin },
+        body: JSON.stringify({ target_url, title, thumb_url, custom_slug })
+      });
+
+      const data = await res.json();
+      btn.disabled = false;
+      btn.textContent = 'Generate & Simpan Link';
+
+      if (res.ok) {
+        const shortUrl = `${window.location.origin}/v/${data.slug}`;
+        document.getElementById('outputUrl').textContent = shortUrl;
+        document.getElementById('resultBox').style.display = 'block';
+        document.getElementById('targetUrl').value = '';
+        document.getElementById('customSlug').value = '';
+        verifyAndLoad();
+      } else {
+        alert(data.error || 'Gagal membuat link');
+      }
     }
 
-    function generateLink() {
-      const rawUrl = document.getElementById('targetUrl').value.trim();
-      const title = document.getElementById('videoTitle').value.trim();
-      const img = document.getElementById('thumbUrl').value.trim();
-
-      if (!rawUrl || !rawUrl.startsWith('http')) {
-        alert('Masukkan URL tujuan yang valid (diawali http:// atau https://)');
+    function renderHistory(links) {
+      const wrap = document.getElementById('historyList');
+      if (!links.length) {
+        wrap.innerHTML = '<p class="sub">Belum ada link tersimpan.</p>';
         return;
       }
-
-      // Encode URL tujuan ke Base64 URL-safe
-      const encoded = btoa(unescape(encodeURIComponent(rawUrl)))
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/, '');
-
-      // Ambil domain otomatis tempat file ini berada
-      const baseOrigin = window.location.origin;
-      const finalUrl = new URL(baseOrigin + '/');
-      finalUrl.searchParams.set('u', encoded);
-
-      if (title) finalUrl.searchParams.set('t', title);
-      if (img) finalUrl.searchParams.set('img', img);
-
-      document.getElementById('outputUrl').textContent = finalUrl.toString();
-      document.getElementById('resultBox').style.display = 'block';
-      document.getElementById('copyBtn').textContent = 'Salin Link';
+      wrap.innerHTML = links.map(item => {
+        const fullShort = `${window.location.origin}/v/${item.slug}`;
+        return `
+          <div class="item">
+            <div class="item-title">${item.title}</div>
+            <a href="${fullShort}" target="_blank" class="item-link">${fullShort}</a>
+            <div class="item-actions">
+              <span>${item.clicks} klik</span>
+              <div>
+                <button class="mini-btn btn-copy" onclick="copyText('${fullShort}', this)">Salin</button>
+                <button class="mini-btn btn-del" onclick="deleteLink('${item.slug}')">Hapus</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function copyResult() {
-      const text = document.getElementById('outputUrl').textContent;
+    async function deleteLink(slug) {
+      if (!confirm('Hapus link /v/' + slug + '?')) return;
+      await fetch(`/api/links?slug=${encodeURIComponent(slug)}`, {
+        method: 'DELETE',
+        headers: { 'X-Admin-Pin': currentPin }
+      });
+      verifyAndLoad();
+    }
+
+    function copyText(text, btn) {
       navigator.clipboard.writeText(text).then(() => {
-        const btn = document.getElementById('copyBtn');
+        const old = btn.textContent;
         btn.textContent = 'Tersalin!';
-        setTimeout(() => { btn.textContent = 'Salin Link'; }, 2000);
+        setTimeout(() => { btn.textContent = old; }, 1500);
       });
     }
   </script>
-
 </body>
 </html>
