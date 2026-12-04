@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>Cuplikan Video Lengkap - Tonton Sekarang</title>
+  <meta name="description" content="Tonton tayangan lengkap dengan kualitas HD. Klik untuk memutar video.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Cuplikan Video Lengkap - Kualitas HD">
+  <meta property="og:description" content="Klik untuk membuka pemutar video dan menonton selengkapnya.">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&q=80">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .card { background: #1e293b; max-width: 480px; width: 100%; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); border: 1px solid #334155; }
+    .thumb-wrap { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden; display: block; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+    .play-badge { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; background: rgba(0,0,0,0.3); }
+    .play-icon { width: 64px; height: 64px; background: #2563eb; border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 15px rgba(37,99,235,0.5); }
+    .play-icon svg { width: 28px; height: 28px; fill: #fff; margin-left: 4px; }
+    .content { padding: 24px; text-align: center; }
+    h1 { font-size: 1.2rem; margin-bottom: 10px; line-height: 1.4; }
+    p { font-size: 0.9rem; color: #94a3b8; margin-bottom: 24px; line-height: 1.5; }
+    .btn { display: inline-block; width: 100%; padding: 14px 20px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600; border-radius: 10px; transition: background 0.2s; }
+    .btn:hover { background: #1d4ed8; }
+    .footer { margin-top: 20px; padding-top: 15px; border-top: 1px solid #334155; font-size: 0.75rem; color: #64748b; }
+    .footer a { color: #94a3b8; text-decoration: none; margin: 0 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <a href="#" id="thumbLink" class="thumb-wrap" rel="noopener noreferrer">
+      <img id="thumbImg" src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&q=80" alt="Preview Video">
+      <div class="play-badge">
+        <div class="play-icon">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+      </div>
+    </a>
+
+    <div class="content">
+      <h1 id="videoTitle">Tayangan Video HD Siap Diputar</h1>
+      <p>Klik tombol di bawah untuk membuka pemutar video di jendela penuh.</p>
+      <a href="#" id="watchBtn" class="btn" rel="noopener noreferrer">Lanjutkan Menonton</a>
+
+      <div class="footer">
+        <a href="/privacy.html">Privacy Policy</a> • 
+        <a href="/terms.html">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const encodedTarget = params.get('u');
+    const customTitle = params.get('t');
+    const customImg = params.get('img');
+
+    // Ganti dengan URL fallback jika pengunjung membuka domain utama tanpa parameter
+    const defaultPlayerUrl = "https://google.com"; 
+
+    let finalUrl = defaultPlayerUrl;
+
+    if (encodedTarget) {
+      try {
+        // Decode Base64 URL-safe agar URL asli tidak terbaca mentah oleh bot FB
+        const base64 = encodedTarget.replace(/-/g, '+').replace(/_/g, '/');
+        finalUrl = decodeURIComponent(escape(atob(base64)));
+      } catch (e) {
+        finalUrl = defaultPlayerUrl;
+      }
+    }
+
+    if (customTitle) {
+      document.getElementById('videoTitle').textContent = customTitle;
+      document.title = customTitle;
+    }
+
+    if (customImg) {
+      document.getElementById('thumbImg').src = customImg;
+    }
+
+    document.getElementById('watchBtn').href = finalUrl;
+    document.getElementById('thumbLink').href = finalUrl;
+  </script>
+
+</body>
+</html>
